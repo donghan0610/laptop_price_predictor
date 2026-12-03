@@ -1,0 +1,5 @@
+﻿,R2_log,R2_price,MAE(만원)
+LinearRegression,0.8348,0.7636,39.1
+DecisionTree,0.8143,0.6927,40.9
+RandomForest,0.9039,0.8586,30.2
+GradientBoosting,0.8866,0.8393,32.4
