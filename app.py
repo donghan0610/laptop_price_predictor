@@ -161,6 +161,53 @@ def feature_b(bundle):
     print("=" * 56)
 
 
+# 기능 C: 사양을 하나씩 올렸을 때 가격 변화 비교
+def upgrades(spec):
+    """기준 사양에서 한 가지씩만 바꾼 사양 목록을 만든다."""
+    options = []
+    if spec["ram"] < 64:
+        options.append((f"RAM {spec['ram']}GB -> {spec['ram'] * 2}GB", {"ram": spec["ram"] * 2}))
+    if spec["ssd"] < 1024:
+        new = 256 if spec["ssd"] < 128 else min(spec["ssd"] * 2, 1024)
+        options.append((f"SSD {spec['ssd']:g}GB -> {new:g}GB", {"ssd": new}))
+    order = ["intel_low", "i3", "i5", "i7"]
+    if spec["cpu"] in order[:-1]:
+        nxt = order[order.index(spec["cpu"]) + 1]
+        options.append((f"CPU -> {CPU_NAMES[nxt]}", {"cpu": nxt}))
+    fhd_ppi = round(math.sqrt(1920 ** 2 + 1080 ** 2) / spec["inches"], 1)
+    if spec["ppi"] < fhd_ppi:
+        options.append(("해상도 HD -> FHD", {"ppi": fhd_ppi}))
+    if not spec["ips"]:
+        options.append(("일반 패널 -> IPS 패널", {"ips": 1}))
+    return options
+
+
+def feature_c(bundle):
+    print("\n[3] 업그레이드 비용 비교")
+    print("기준 사양에서 부품을 하나씩만 올리면 가격이 얼마나 달라지는지 비교합니다.\n")
+    spec = ask_spec(bundle)
+    options = upgrades(spec)
+    if not options:
+        print("\n이미 최고 사양이라 비교할 업그레이드가 없습니다.")
+        return
+    prices = predict_won(bundle, [spec] + [{**spec, **change} for _, change in options])
+    base = prices[0]
+
+    print("\n" + "=" * 60)
+    print(f" 기준: {summary(spec)}")
+    print(f" 기준 예측 가격: {man(base)}")
+    print("-" * 60)
+    for (name, _), p in zip(options, prices[1:]):
+        print(f" {pad(name, 28)} {man(p):>10}  ({(p - base) / 10000:+,.1f}만원)")
+    print("-" * 60)
+    best = max(range(len(options)), key=lambda i: prices[i + 1])
+    cheap = min(range(len(options)), key=lambda i: prices[i + 1])
+    print(f" 가격이 가장 많이 오르는 업그레이드: {options[best][0]}")
+    if cheap != best:
+        print(f" 가격 차이가 가장 작은 업그레이드: {options[cheap][0]}")
+    print("=" * 60)
+
+
 # 메뉴
 def main():
     bundle = load_model()
@@ -173,6 +220,7 @@ def main():
     menu = {
         "1": ("적정 가격 예측", feature_a),
         "2": ("가성비 판정", feature_b),
+        "3": ("업그레이드 비용 비교", feature_c),
     }
     while True:
         print("\n메뉴")
