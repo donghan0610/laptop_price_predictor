@@ -134,6 +134,33 @@ def feature_a(bundle):
     print("=" * 56)
 
 
+# 기능 B: 판매가가 싼지 비싼지 판정
+def feature_b(bundle):
+    print("\n[2] 가성비 판정")
+    print("사려는 노트북의 사양과 판매 가격을 입력하면, 예측 가격과 비교해서 싼 편인지 알려줍니다.\n")
+    spec = ask_spec(bundle)
+    listed = ask_number("판매 가격 (만원)", 100, 10, 1000) * 10000
+    price = predict_won(bundle, [spec])[0]
+    diff = (listed - price) / price * 100  # 예측가 대비 몇 % 비싼지
+
+    if diff <= -10:
+        verdict = "싼 편입니다. 같은 사양의 평균보다 저렴합니다."
+    elif diff < 10:
+        verdict = "적당한 가격입니다."
+    elif diff < 25:
+        verdict = "조금 비싼 편입니다. 다른 판매처도 비교해 보세요."
+    else:
+        verdict = "비쌉니다. 같은 돈이면 더 좋은 사양을 살 수 있습니다."
+
+    print("\n" + "=" * 56)
+    print(f" {summary(spec)}")
+    print(f" 판매 가격: {man(listed)}")
+    print(f" 예측 가격: {man(price)}")
+    print(f" 차이: {man(abs(listed - price))} ({diff:+.0f}%)")
+    print(f" 판정: {verdict}")
+    print("=" * 56)
+
+
 # 메뉴
 def main():
     bundle = load_model()
@@ -145,6 +172,7 @@ def main():
 
     menu = {
         "1": ("적정 가격 예측", feature_a),
+        "2": ("가성비 판정", feature_b),
     }
     while True:
         print("\n메뉴")
